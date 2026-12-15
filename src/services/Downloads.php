@@ -19,6 +19,7 @@ use craft\elements\Asset;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Db;
 use craft\helpers\StringHelper;
+use craft\helpers\UrlHelper;
 use yii\base\Component;
 use yii\db\Expression;
 
@@ -459,6 +460,34 @@ class Downloads extends Component
             'source' => $source,
             'filename' => $filename,
         ];
+    }
+
+    /**
+     * Returns the signed, counting download URL for an asset.
+     *
+     * From a control panel request this is built as a site URL rather than an
+     * action URL: `UrlHelper::actionUrl()` prepends the CP trigger there, which
+     * would hand back an `/admin/actions/...` link that's no use to the public.
+     *
+     * @param Asset $asset
+     * @param array<string, mixed> $params Extra query params to append.
+     * @return string
+     */
+    public function managedUrl(Asset $asset, array $params = []): string
+    {
+        // Note: the param is deliberately not named `token` - that's Craft's
+        // reserved route-token param (generalConfig->tokenParam). On Craft 5.9+,
+        // an unrecognised `?token=` makes Craft throw a 400 before this plugin's
+        // controller ever runs, which would break every managed download link.
+        $params['dlt'] = $this->signAsset((int)$asset->id);
+
+        if (Craft::$app->getRequest()->getIsCpRequest()) {
+            $trigger = Craft::$app->getConfig()->getGeneral()->actionTrigger;
+
+            return UrlHelper::siteUrl($trigger . '/download-tracker/download', $params, null, $asset->siteId);
+        }
+
+        return UrlHelper::actionUrl('download-tracker/download', $params);
     }
 
     /**

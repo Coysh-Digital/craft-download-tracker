@@ -36,6 +36,17 @@ query parameters too:
 
 See the [Twig API](/twig-api#url) for the full signature.
 
+### Copying a link from the control panel
+
+You don't need Twig to get a managed link. Every asset's edit page (and its
+slideout, when you open it from an Assets field) has a **Tracked download link**
+box in the sidebar. Press the clipboard button to copy the link, then paste it
+into your content, an email or a newsletter in place of the file's own URL.
+
+The box shows the same kind of link `url()` makes, and it's built for the public
+site rather than the control panel, so it works for anyone you send it to. If you
+set a **Signed URL lifetime**, the box warns you that the link expires.
+
 ## How the file is delivered
 
 Once the download is counted, the plugin delivers the file according to your

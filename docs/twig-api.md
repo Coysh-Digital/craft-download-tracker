@@ -128,6 +128,9 @@ you want counted server-side. See [Managed download links](/managed-links).
 - `asset` - the Asset to link to.
 - `params` - optional extra query parameters to append to the URL.
 
+Called while rendering a control panel page, it still returns the public
+front-end URL, not an `/admin/actions/...` one.
+
 ```twig
 <a href="{{ craft.downloadTracker.url(entry.brochure.one()) }}">
   Download the brochure

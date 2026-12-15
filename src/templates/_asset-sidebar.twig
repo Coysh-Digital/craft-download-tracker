@@ -1,0 +1,58 @@
+{% set fieldId = 'dt-tracked-link' %}
+
+<div class="meta">
+    <div class="field">
+        <div class="heading">
+            <label for="{{ fieldId }}">{{ "Tracked download link"|t('download-tracker') }}</label>
+        </div>
+        <div class="instructions">
+            <p>{{ "Counts the download, then serves the file. Use it in place of the file's own URL."|t('download-tracker') }}</p>
+        </div>
+        <div class="input ltr">
+            <div class="flex" style="gap:6px">
+                <input type="text" id="{{ fieldId }}" class="text fullwidth" value="{{ url }}" readonly style="flex:1; min-width:0">
+                <button type="button" id="{{ fieldId }}-btn" class="btn" data-icon="clipboard"
+                        title="{{ 'Copy to clipboard'|t('app') }}"
+                        aria-label="{{ 'Copy to clipboard'|t('app') }}"></button>
+            </div>
+        </div>
+        {% if ttl > 0 %}
+            <p class="warning with-icon smalltext">
+                {{- "This link stops working {duration} after this page was loaded."|t('download-tracker', { duration: ttl|duration }) -}}
+            </p>
+        {% endif %}
+        {% if requireLogin %}
+            <p class="light smalltext">{{ "Only logged-in users can use it."|t('download-tracker') }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% js %}
+    (function() {
+        const input = document.getElementById('{{ fieldId|namespaceInputId|e('js') }}');
+        const btn = document.getElementById('{{ (fieldId ~ '-btn')|namespaceInputId|e('js') }}');
+
+        if (!input || !btn) {
+            return;
+        }
+
+        const done = function() {
+            Craft.cp.displayNotice("{{ 'Copied to clipboard.'|t('app')|e('js') }}");
+        };
+        const fallback = function() {
+            input.select();
+            document.execCommand('copy');
+            input.setSelectionRange(0, 0);
+            done();
+        };
+
+        btn.addEventListener('click', function() {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(input.value).then(done, fallback);
+            } else {
+                fallback();
+            }
+            btn.focus();
+        });
+    })();
+{% endjs %}
