@@ -1,5 +1,22 @@
 # Release Notes for Download Tracker
 
+## 1.7.0 - 2026-12-15
+
+### Added
+- **Copy the tracked download link from an asset's page.** Every asset's edit
+  page now has a **Tracked download link** box in its sidebar, with a button to
+  copy the link. It's the counting link, the one that records the download on the
+  server and then serves the file, rather than the file's direct URL. Until now
+  you had to write a line of Twig to get one. The box also appears when you open
+  an asset in a slideout from an Assets field, it works on Craft 4 and 5, and
+  anyone who can open the asset can use it. If you've set a signed link lifetime
+  or turned on *Require login*, the box says so.
+
+### Changed
+- `craft.downloadTracker.url()` now always returns the public front-end link,
+  even when called while a control panel page is rendering. Before, that case
+  gave an `/admin/actions/...` URL that was no use to visitors.
+
 ## 1.6.0 - 2026-10-25
 
 This release makes the counter answer "how many times was this file downloaded?"
