@@ -11,7 +11,6 @@ namespace coyshdigital\downloadtracker\variables;
 use coyshdigital\downloadtracker\Plugin;
 use coyshdigital\downloadtracker\records\CountRecord;
 use craft\elements\Asset;
-use craft\helpers\UrlHelper;
 
 /**
  * The `craft.downloadTracker` Twig variable.
@@ -37,13 +36,7 @@ class DownloadTrackerVariable
      */
     public function url(Asset $asset, array $params = []): string
     {
-        // Note: the param is deliberately not named `token` - that's Craft's
-        // reserved route-token param (generalConfig->tokenParam). On Craft 5.9+,
-        // an unrecognised `?token=` makes Craft throw a 400 before this plugin's
-        // controller ever runs, which would break every managed download link.
-        $params['dlt'] = Plugin::getInstance()->downloads->signAsset((int)$asset->id);
-
-        return UrlHelper::actionUrl('download-tracker/download', $params);
+        return Plugin::getInstance()->downloads->managedUrl($asset, $params);
     }
 
     /**

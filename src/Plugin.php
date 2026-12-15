@@ -15,8 +15,11 @@ use coyshdigital\downloadtracker\services\LinkVaultImport;
 use coyshdigital\downloadtracker\services\Reports;
 use coyshdigital\downloadtracker\variables\DownloadTrackerVariable;
 use coyshdigital\downloadtracker\widgets\TopDownloads;
+use craft\base\Element;
 use craft\base\Model;
 use craft\base\Plugin as BasePlugin;
+use craft\elements\Asset;
+use craft\events\DefineHtmlEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\events\RegisterUserPermissionsEvent;
@@ -115,6 +118,7 @@ class Plugin extends BasePlugin
         $this->_registerWidgets();
         $this->_registerGarbageCollection();
         $this->_registerFrontEndTracking();
+        $this->_registerAssetSidebar();
 
         Craft::info(
             Craft::t('download-tracker', '{name} plugin loaded', ['name' => $this->name]),
@@ -317,6 +321,43 @@ class Plugin extends BasePlugin
             Gc::EVENT_RUN,
             function() {
                 Plugin::getInstance()->downloads->pruneDaily($this->getSettings()->dailyRetentionDays);
+            }
+        );
+    }
+
+    /**
+     * Adds a "Tracked download link" box to the sidebar of every asset's edit
+     * page and slideout, so the counting link can be copied without writing Twig.
+     *
+     * @return void
+     */
+    private function _registerAssetSidebar(): void
+    {
+        if (!Craft::$app->getRequest()->getIsCpRequest()) {
+            return;
+        }
+
+        Event::on(
+            Asset::class,
+            Element::EVENT_DEFINE_SIDEBAR_HTML,
+            function(DefineHtmlEvent $event) {
+                $asset = $event->sender;
+
+                if (!$asset instanceof Asset || !$asset->id) {
+                    return;
+                }
+
+                $settings = $this->getSettings();
+
+                $event->html .= Craft::$app->getView()->renderTemplate(
+                    'download-tracker/_asset-sidebar',
+                    [
+                        'url' => $this->downloads->managedUrl($asset),
+                        'ttl' => $settings->signedUrlTtl,
+                        'requireLogin' => $settings->requireLoginToServe,
+                    ],
+                    View::TEMPLATE_MODE_CP
+                );
             }
         );
     }
